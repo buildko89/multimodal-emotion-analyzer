@@ -45,7 +45,7 @@ CSVは `output/observation_timeline_v2.csv` へ新しいヘッダーで書き込
 ## PCでの再検証
 
 ```powershell
-python -m venv .venv
+py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock-pc.txt
 .\.venv\Scripts\python.exe scripts/manage_models.py download mediapipe-face-short-range fer2013-mini-xception whisper-base
 .\.venv\Scripts\python.exe scripts/smoke_models.py --audio --pipeline

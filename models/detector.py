@@ -146,15 +146,34 @@ class EmotionDetector:
                 "pip install mediapipe"
             )
 
+        from mediapipe.tasks import python as mp_python
+        from mediapipe.tasks.python import vision
+
+        # mediapipe >= 0.10.30 では旧 mp.solutions API が削除されたため、
+        # Tasks API（FaceDetector）とモデルファイルを使う。
         config = self.config["face_detection"]["mediapipe"]
-        mp_face_detection = mp.solutions.face_detection
+        model_path = Path(self._resolve_path(config.get(
+            "model_path", "trained_models/mediapipe/blaze_face_short_range.tflite"
+        )))
+        if not model_path.is_file():
+            raise FileNotFoundError(
+                f"MediaPipe face model is missing: {model_path}\n"
+                "Run: python scripts/manage_models.py download --profile default"
+            )
+        if config.get("model_selection", 0) != 0:
+            # 旧 API の full-range（model_selection=1）は Tasks API に同等のモデルがない。
+            print("Warning: face_detection.mediapipe.model_selection is ignored by the "
+                  f"Tasks API; using model_path={model_path.name}")
 
-        self.face_model = mp_face_detection.FaceDetection(
+        options = vision.FaceDetectorOptions(
+            base_options=mp_python.BaseOptions(model_asset_path=str(model_path)),
+            running_mode=vision.RunningMode.IMAGE,
             min_detection_confidence=config["min_detection_confidence"],
-            model_selection=config["model_selection"]
         )
+        self._mp = mp
+        self.face_model = vision.FaceDetector.create_from_options(options)
 
-        print("MediaPipe顔検出器を初期化しました")
+        print("MediaPipe顔検出器を初期化しました (Tasks API)")
 
     def _init_retinaface(self):
         """RetinaFace顔検出器を初期化"""
@@ -376,17 +395,21 @@ class EmotionDetector:
     def _detect_faces_mediapipe(self, image: np.ndarray) -> List[Tuple[int, int, int, int]]:
         """MediaPipeで顔検出"""
         image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        results = self.face_model.process(image_rgb)
+        mp_image = self._mp.Image(
+            image_format=self._mp.ImageFormat.SRGB, data=np.ascontiguousarray(image_rgb)
+        )
+        results = self.face_model.detect(mp_image)
 
         faces = []
         if results.detections:
             h, w = image.shape[:2]
             for detection in results.detections:
-                bbox = detection.location_data.relative_bounding_box
-                x1 = int(bbox.xmin * w)
-                y1 = int(bbox.ymin * h)
-                x2 = int((bbox.xmin + bbox.width) * w)
-                y2 = int((bbox.ymin + bbox.height) * h)
+                # Tasks API の bounding_box はピクセル座標（旧 API は 0..1 の相対座標）
+                bbox = detection.bounding_box
+                x1 = max(0, int(bbox.origin_x))
+                y1 = max(0, int(bbox.origin_y))
+                x2 = min(w, int(bbox.origin_x + bbox.width))
+                y2 = min(h, int(bbox.origin_y + bbox.height))
                 faces.append((x1, y1, x2, y2))
 
         return faces

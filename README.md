@@ -92,7 +92,7 @@ multimodal-emotion-analyzer/
 ## インストール
 
 ### 1. 必要な環境
-- 開発PC検証環境: Python 3.12
+- 開発PC検証環境: Python 3.14（ボード側の環境は `devai_demo/` を参照）
 - ffmpeg（音声処理用）
 
 ### 2. 依存パッケージのインストール
@@ -316,7 +316,7 @@ emotion_recognition:
 
 ```bash
 pip uninstall mediapipe
-pip install mediapipe==0.10.14
+pip install "mediapipe>=0.10.30,<2"
 ```
 
 ### Whisperモデルのダウンロードが遅い

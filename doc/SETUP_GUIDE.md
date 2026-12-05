@@ -7,7 +7,7 @@ Windows/Linux PC環境での表情認識システムのセットアップ手順
 ## 目次
 
 1. [動作環境](#動作環境)
-2. [Python 3.12 インストール](#python-312-インストール)
+2. [Python 3.14 インストール](#python-314-インストール)
 3. [依存パッケージのインストール](#依存パッケージのインストール)
 4. [実行方法](#実行方法)
 5. [トラブルシューティング](#トラブルシューティング)
@@ -21,7 +21,7 @@ Windows/Linux PC環境での表情認識システムのセットアップ手順
 - **OS**: Windows 10/11, Ubuntu 20.04+, macOS 11+
 - **CPU**: Intel Core i5 (第8世代以降) または同等
 - **RAM**: 8GB以上
-- **Python**: 3.12.x
+- **Python**: 3.14.x
 - **カメラ**: USB Webカメラ (オプション)
 
 ### 推奨要件
@@ -31,26 +31,29 @@ Windows/Linux PC環境での表情認識システムのセットアップ手順
 
 ---
 
-## Python 3.12 インストール
+## Python 3.14 インストール
 
 ### Windows
 
-#### 方法1: 公式インストーラー (推奨)
-1. [Python公式サイト](https://www.python.org/downloads/) にアクセス
-2. "Download Python 3.12.x" をクリック
-3. インストーラーを実行
-4. **重要**: "Add Python 3.12 to PATH" にチェックを入れる
-5. "Install Now" をクリック
+#### 方法1: Python インストールマネージャ (推奨)
+Python 3.14 からは、python.org 公式の「Python インストールマネージャ」が推奨のインストール方法です。
+1. [Python公式サイト](https://www.python.org/downloads/windows/) または Microsoft Store から「Python Install Manager」を導入
+2. PowerShell で次を実行
+   ```powershell
+   py install 3.14
+   py -3.14 --version
+   ```
 
-#### 方法2: Microsoft Store
-1. Microsoft Storeを開く
-2. "Python 3.12" を検索
-3. インストール
+#### 方法2: 従来の公式インストーラー
+1. [Python公式サイト](https://www.python.org/downloads/) にアクセス
+2. "Download Python 3.14.x" のインストーラー（.exe）をダウンロードして実行
+3. **重要**: "Add Python 3.14 to PATH" にチェックを入れる
+4. "Install Now" をクリック
 
 #### 確認
 ```powershell
 python --version
-# Python 3.12.x と表示されればOK
+# Python 3.14.x と表示されればOK
 ```
 
 ---
@@ -63,18 +66,18 @@ sudo apt update
 sudo apt install -y software-properties-common
 sudo add-apt-repository ppa:deadsnakes/ppa
 sudo apt update
-sudo apt install -y python3.12 python3.12-venv python3.12-dev
+sudo apt install -y python3.14 python3.14-venv python3.14-dev
 ```
 
 #### シンボリックリンク作成 (オプション)
 ```bash
-sudo update-alternatives --install /usr/bin/python python /usr/bin/python3.12 1
+sudo update-alternatives --install /usr/bin/python python /usr/bin/python3.14 1
 ```
 
 #### 確認
 ```bash
-python3.12 --version
-# Python 3.12.x と表示されればOK
+python3.14 --version
+# Python 3.14.x と表示されればOK
 ```
 
 ---
@@ -86,14 +89,14 @@ python3.12 --version
 # Homebrewがない場合はインストール
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# Python 3.12インストール
-brew install python@3.12
+# Python 3.14インストール
+brew install python@3.14
 ```
 
 #### 確認
 ```bash
-python3.12 --version
-# Python 3.12.x と表示されればOK
+python3.14 --version
+# Python 3.14.x と表示されればOK
 ```
 
 ---
@@ -115,7 +118,7 @@ python -m venv venv
 
 #### Linux/macOS
 ```bash
-python3.12 -m venv venv
+python3.14 -m venv venv
 source venv/bin/activate
 ```
 
