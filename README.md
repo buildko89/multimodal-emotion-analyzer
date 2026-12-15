@@ -319,7 +319,7 @@ pip uninstall mediapipe
 # Windows（Python 3.14）
 pip install "mediapipe>=0.10.30,<2"
 # Linux/macOS（Python 3.12）
-pip install mediapipe==0.10.14
+pip install mediapipe==0.10.21
 ```
 
 ### Whisperモデルのダウンロードが遅い

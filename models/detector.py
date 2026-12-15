@@ -149,7 +149,7 @@ class EmotionDetector:
         config = self.config["face_detection"]["mediapipe"]
         self._mp = mp
 
-        # Python 3.12（Linux/macOS、mediapipe 0.10.14）は従来の mp.solutions を
+        # Python 3.12（Linux/macOS、mediapipe 0.10.21）は従来の mp.solutions を
         # そのまま使い、検証済みの挙動を変えない。
         solutions = getattr(mp, "solutions", None)
         if solutions is not None and hasattr(solutions, "face_detection"):
@@ -412,7 +412,7 @@ class EmotionDetector:
         """MediaPipeで顔検出"""
         image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         if self._mp_api == "solutions":
-            # 旧 API（Python 3.12 / mediapipe 0.10.14）。従来どおり相対座標から変換する。
+            # 旧 API（Python 3.12 / mediapipe 0.10.21）。従来どおり相対座標から変換する。
             results = self.face_model.process(image_rgb)
             faces = []
             if results.detections:

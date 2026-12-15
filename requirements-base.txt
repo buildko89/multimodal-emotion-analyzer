@@ -6,9 +6,10 @@ opencv-contrib-python==4.11.0.86
 pyyaml>=6.0.1,<7
 Pillow>=10.1.0
 
-# Python 3.12 (Linux / macOS): unchanged, verified set.
+# Python 3.12 (Linux / macOS). mediapipe 0.10.14 was removed from PyPI;
+# 0.10.21 is the last release that still ships mp.solutions.
 numpy>=1.26.0,<2.0.0; python_version < "3.14"
-mediapipe==0.10.14; python_version < "3.14"
+mediapipe==0.10.21; python_version < "3.14"
 protobuf==4.25.8; python_version < "3.14"
 tensorflow>=2.16.1,<2.18; python_version < "3.14"
 

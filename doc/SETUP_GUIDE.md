@@ -140,7 +140,7 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-検証済みの版をそろえる場合は lock を使います（Windows: `requirements-lock-windows-py314.txt`、Linux/macOS: `requirements-lock-pc.txt`）。
+検証済みの版をそろえる場合は lock を使います（Windows: `requirements-lock-windows-py314.txt`、Linux/macOS: `requirements-lock-pc.txt`）。Linux/macOS の lock は mediapipe 0.10.21 で、macOS は Apple Silicon・macOS 14 以降が対象です（Intel Mac は jaxlib 0.5.3 の wheel がないため非対応）。
 
 #### GPU対応 (NVIDIA GPU使用時)
 ```bash
