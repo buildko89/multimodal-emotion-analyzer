@@ -43,6 +43,8 @@ def process_memory():
 
 def visual(request, folder):
     import cv2
+    from models.tf_env import configure_tf_env
+    configure_tf_env()
     import mediapipe as mp
     import numpy as np
     from face_landmarker_adapter import FaceLandmarkerAdapter

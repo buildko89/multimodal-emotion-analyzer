@@ -247,6 +247,8 @@ class EmotionDetector:
 
         # 2. CPU fallback: load via Keras
         try:
+            from models.tf_env import configure_tf_env
+            configure_tf_env()
             from tensorflow.keras.models import load_model
         except ImportError:
             raise ImportError(
