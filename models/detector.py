@@ -146,12 +146,27 @@ class EmotionDetector:
                 "pip install mediapipe"
             )
 
+        config = self.config["face_detection"]["mediapipe"]
+        self._mp = mp
+
+        # Python 3.12（Linux/macOS、mediapipe 0.10.14）は従来の mp.solutions を
+        # そのまま使い、検証済みの挙動を変えない。
+        solutions = getattr(mp, "solutions", None)
+        if solutions is not None and hasattr(solutions, "face_detection"):
+            self._mp_api = "solutions"
+            self.face_model = solutions.face_detection.FaceDetection(
+                min_detection_confidence=config["min_detection_confidence"],
+                model_selection=config["model_selection"]
+            )
+            print("MediaPipe顔検出器を初期化しました")
+            return
+
+        # mediapipe >= 0.10.30（Windows の Python 3.14）では mp.solutions が
+        # 削除されたため、Tasks API（FaceDetector）とモデルファイルを使う。
         from mediapipe.tasks import python as mp_python
         from mediapipe.tasks.python import vision
 
-        # mediapipe >= 0.10.30 では旧 mp.solutions API が削除されたため、
-        # Tasks API（FaceDetector）とモデルファイルを使う。
-        config = self.config["face_detection"]["mediapipe"]
+        self._mp_api = "tasks"
         model_path = Path(self._resolve_path(config.get(
             "model_path", "trained_models/mediapipe/blaze_face_short_range.tflite"
         )))
@@ -170,7 +185,6 @@ class EmotionDetector:
             running_mode=vision.RunningMode.IMAGE,
             min_detection_confidence=config["min_detection_confidence"],
         )
-        self._mp = mp
         self.face_model = vision.FaceDetector.create_from_options(options)
 
         print("MediaPipe顔検出器を初期化しました (Tasks API)")
@@ -395,6 +409,21 @@ class EmotionDetector:
     def _detect_faces_mediapipe(self, image: np.ndarray) -> List[Tuple[int, int, int, int]]:
         """MediaPipeで顔検出"""
         image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        if self._mp_api == "solutions":
+            # 旧 API（Python 3.12 / mediapipe 0.10.14）。従来どおり相対座標から変換する。
+            results = self.face_model.process(image_rgb)
+            faces = []
+            if results.detections:
+                h, w = image.shape[:2]
+                for detection in results.detections:
+                    bbox = detection.location_data.relative_bounding_box
+                    x1 = int(bbox.xmin * w)
+                    y1 = int(bbox.ymin * h)
+                    x2 = int((bbox.xmin + bbox.width) * w)
+                    y2 = int((bbox.ymin + bbox.height) * h)
+                    faces.append((x1, y1, x2, y2))
+            return faces
+
         mp_image = self._mp.Image(
             image_format=self._mp.ImageFormat.SRGB, data=np.ascontiguousarray(image_rgb)
         )
