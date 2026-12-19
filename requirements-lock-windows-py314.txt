@@ -1,6 +1,6 @@
 absl-py==2.5.1
 astunparse==1.6.3
-av==19.0.1
+av==19.0.2
 certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
