@@ -93,6 +93,8 @@ multimodal-emotion-analyzer/
 
 ### 1. 必要な環境
 - 開発PC検証環境: Windows は Python 3.14、Linux/macOS は Python 3.12（ボード側は Yocto 固定の環境。`devai_demo/` を参照）
+  - 検証済みの版をそろえる lock: Windows は `requirements-lock-windows-py314.txt`、Linux/macOS は `requirements-lock-pc.txt`（mediapipe 0.10.21。macOS は Apple Silicon・macOS 14 以降）
+  - Python 3.14（TensorFlow 2.22）では oneDNN を既定で無効にしています（`TF_ENABLE_ONEDNN_OPTS=0`。下の「トラブルシューティング」を参照）
 - ffmpeg（音声処理用）
 
 ### 2. 依存パッケージのインストール
@@ -173,6 +175,16 @@ python multimodal_app.py --camera 1
 ```bash
 python multimodal_app.py --config my_config.yaml
 ```
+
+### Windows PC でのライブ実行（カメラ＋マイク）
+
+`modules/live_pipeline.py` の PC ライブは、カメラとマイクから 8 秒の窓を作り、表情・音声・ARA 短文を画面に表示します。
+
+- 追加の依存: `requirements-live-windows.txt`（av、psutil、sounddevice）
+- 音声（SenseVoice／emotion2vec）と顔・手（Face/Hand Landmarker）の worker は、本体とは別の Python 3.12 の venv で動きます。`config` の `observation_integration.audio_python` と `visual_python` にそれぞれの python.exe を指定します（本体が 3.14 でも worker は 3.12 のままで動作を確認済み）。
+- 出力先は本体リポジトリの親フォルダ（workspace）の下に限られます。worker は `<workspace>/devai/driver_eval` を参照します。
+- 録音は、モデル準備（ready）の後に本人の準備を確かめてから始めます（`live.post_ready_start_gate`）。
+- 画面は 1920×1080 で描画し、ウィンドウの大きさに合わせて縮小して表示します。
 
 ### PC基準実行の記録（ARA-01）
 
@@ -322,6 +334,10 @@ pip install "mediapipe>=0.10.30,<2"
 pip install mediapipe==0.10.21
 ```
 
+### Python 3.14 で表情認識が遅い
+
+Windows の Python 3.14（TensorFlow 2.22）では、oneDNN の最適化が有効だと mini-XCEPTION の推論が約 10 倍遅くなります（有効 33 ms、無効 2.2 ms。結果は同じ）。このため 3.14 では `TF_ENABLE_ONEDNN_OPTS=0` を既定にしています。環境変数 `TF_ENABLE_ONEDNN_OPTS` を自分で設定すれば、その値が優先されます。
+
 ### Whisperモデルのダウンロードが遅い
 
 初回実行時、モデルファイル（~150MB～1.5GB）がダウンロードされます。
@@ -375,6 +391,17 @@ whisper:
 元 `MultiModalEmotionApp` の録画＋実音声経路に、既存のFace／Hand Landmarker、SenseVoice／emotion2vecを別環境のworkerから接続した。Whisper基準とSenseVoice ASRを切替でき、同じ16kHz PCM・元PTS・人物対応不明・品質・根拠ファイルを共通envelopeへ保存する。既定設定では無効。
 
 [実装契約](../devai/devai_ara/OBSERVATION_ENVELOPE_V1.md)、[結果と未達](../devai/devai_ara/ARA02_OBSERVATION_INTEGRATION_RESULT.md)、[新runでの再実行](../devai/devai_ara/runs/ara02_observation_integration_20261011_v1/README.md)。元3動画720f・45回帰とASR切替を確認済み。4質問classifier・driver状態・LLM／短文応答・実時間capture・ARA移植は後続タスク。今回のworkerはcold起動で、実時間性能の達成値ではない。
+
+## Python 3.14 対応（2026-12）
+
+Windows 用の Python 3.12 公式インストーラーの提供終了に合わせ、Windows の開発 PC だけを Python 3.14 に移しました。Linux/macOS の開発 PC は 3.12、i.MX95 実機は Yocto 固定の環境（アプリ 3.12、NPU／LLM サービスはシステムの 3.14）のままです。
+
+- 依存: `requirements-base.txt` が Python の版で切り替わります。lock は Windows 3.14 と Linux/macOS 3.12 に分けました。
+- 顔検出: mediapipe に `mp.solutions` があれば従来の API、無ければ Tasks API を使います。
+- 3.12 の mediapipe: 0.10.14 は PyPI から削除されたため 0.10.21 に更新しました（0.10.14 と同じ結果）。
+- 3.12 と 3.14 の比較（同じ動画）: 顔検出 192/192・IoU 中央値 0.996、表情 top-1 一致 94.3%（差は顔の枠のずれによる）、whisper の書き起こしは完全一致、処理時間は 3.14 の方が短い。
+- PC ライブ（カメラ＋マイク、10 分）: 落ちない、全窓を処理、Python 側のメモリは横ばい。
+- 実機連携: PC 側 operator（`devai_demo/operator`）を 3.14 で動かし、点検・開始・停止・証拠回収（ハッシュ一致）まで 3.12 のときと同じに動くことを確認しました。
 
 ## 今後の拡張
 

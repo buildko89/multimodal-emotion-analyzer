@@ -140,7 +140,16 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-検証済みの版をそろえる場合は lock を使います（Windows: `requirements-lock-windows-py314.txt`、Linux/macOS: `requirements-lock-pc.txt`）。Linux/macOS の lock は mediapipe 0.10.21 で、macOS は Apple Silicon・macOS 14 以降が対象です（Intel Mac は jaxlib 0.5.3 の wheel がないため非対応）。
+検証済みの版をそろえる場合は lock を使います（Windows: `requirements-lock-windows-py314.txt`、Linux/macOS: `requirements-lock-pc.txt`）。
+
+```bash
+# Windows（Python 3.14）
+pip install -r requirements-lock-windows-py314.txt
+# Linux/macOS（Python 3.12）
+pip install -r requirements-lock-pc.txt
+```
+
+Linux/macOS の lock は mediapipe 0.10.21 で、macOS は Apple Silicon・macOS 14 以降が対象です（Intel Mac は jaxlib 0.5.3 の wheel がないため非対応）。
 
 #### GPU対応 (NVIDIA GPU使用時)
 ```bash
@@ -309,6 +318,9 @@ sudo apt-get install -y libgl1-mesa-glx libglib2.0-0
    ```
 
 4. **GPU使用** (GPU対応セクション参照)
+
+5. **Python 3.14 の oneDNN** (Windows)
+   3.14（TensorFlow 2.22）では oneDNN が有効だと表情認識が約 10 倍遅くなるため、`TF_ENABLE_ONEDNN_OPTS=0` を既定にしています。環境変数 `TF_ENABLE_ONEDNN_OPTS` を設定すれば、その値が優先されます。
 
 ---
 
