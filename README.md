@@ -181,10 +181,11 @@ python multimodal_app.py --config my_config.yaml
 `modules/live_pipeline.py` の PC ライブは、カメラとマイクから 8 秒の窓を作り、表情・音声・ARA 短文を画面に表示します。
 
 - 追加の依存: `requirements-live-windows.txt`（av、psutil、sounddevice）
-- 音声（SenseVoice／emotion2vec）と顔・手（Face/Hand Landmarker）の worker は、本体とは別の Python 3.12 の venv で動きます。`config` の `observation_integration.audio_python` と `visual_python` にそれぞれの python.exe を指定します（本体が 3.14 でも worker は 3.12 のままで動作を確認済み）。
+- 音声（SenseVoice／emotion2vec）と顔・手（Face/Hand Landmarker）の worker は、本体とは別の venv（`<workspace>/devai/driver_eval/runtime/{sensevoice,face_landmarker}/.venv`）で動きます。`config` の `observation_integration.audio_python` と `visual_python` にそれぞれの python.exe を指定します。Windows ではどちらも Python 3.14 です（funasr 1.4.16、torch 2.9.0+cpu、mediapipe 1.0.1。lock は `devai/driver_eval/requirements-{sensevoice,face}-pc-lock-py314.txt`）。アダプターが venv の場所と版を確かめるので、場所と版は変えないでください。
 - 出力先は本体リポジトリの親フォルダ（workspace）の下に限られます。worker は `<workspace>/devai/driver_eval` を参照します。
 - 録音は、モデル準備（ready）の後に本人の準備を確かめてから始めます（`live.post_ready_start_gate`）。
 - 画面は 1920×1080 で描画し、ウィンドウの大きさに合わせて縮小して表示します。
+- PC の ARA 短文に使う llama.cpp の `llama-server` は `--cache-ram 0` を付けて起動します。付けないと、`--no-cache-prompt` でも処理したプロンプトの状態が RAM（既定で上限 8 GiB）に溜まり続け、1 要求あたり約 11 MiB ずつ増えます（無効にしても応答時間は同じ）。
 
 ### PC基準実行の記録（ARA-01）
 
@@ -401,6 +402,7 @@ Windows 用の Python 3.12 公式インストーラーの提供終了に合わ�
 - 3.12 の mediapipe: 0.10.14 は PyPI から削除されたため 0.10.21 に更新しました（0.10.14 と同じ結果）。
 - 3.12 と 3.14 の比較（同じ動画）: 顔検出 192/192・IoU 中央値 0.996、表情 top-1 一致 94.3%（差は顔の枠のずれによる）、whisper の書き起こしは完全一致、処理時間は 3.14 の方が短い。
 - PC ライブ（カメラ＋マイク、10 分）: 落ちない、全窓を処理、Python 側のメモリは横ばい。
+- worker（SenseVoice／emotion2vec／Face・Hand Landmarker）も 3.14 に移行。同じ入力で 3.12 と出力が一致（処理時間の記録以外）。
 - 実機連携: PC 側 operator（`devai_demo/operator`）を 3.14 で動かし、点検・開始・停止・証拠回収（ハッシュ一致）まで 3.12 のときと同じに動くことを確認しました。
 
 ## 今後の拡張
