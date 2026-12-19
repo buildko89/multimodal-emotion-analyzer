@@ -45,11 +45,11 @@ CSVは `output/observation_timeline_v2.csv` へ新しいヘッダーで書き込
 ## PCでの再検証
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock-pc.txt
+py -V:3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock-windows-py314.txt
 .\.venv\Scripts\python.exe scripts/manage_models.py download mediapipe-face-short-range fer2013-mini-xception whisper-base
 .\.venv\Scripts\python.exe scripts/smoke_models.py --audio --pipeline
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-lockはWindows/Python 3.12で検証した開発PC用です。i.MX95への持込みではtarget用依存構成を使用してください。モデルスモークテストは人工入力でのロード・推論・shape/有限値の確認です。実顔や発話に対する精度、遮蔽、対象環境の品質、ARA240/Neutronの性能は未評価です。
+lockは開発PC用です。Windowsは`requirements-lock-windows-py314.txt`（Python 3.14）、Linux/macOSは`requirements-lock-pc.txt`（Python 3.12で作成）を使います。i.MX95への持込みではtarget用依存構成を使用してください。モデルスモークテストは人工入力でのロード・推論・shape/有限値の確認です。実顔や発話に対する精度、遮蔽、対象環境の品質、ARA240/Neutronの性能は未評価です。

@@ -1,10 +1,20 @@
-# Tested design target: Python 3.12 on a development PC.
+# Development PC targets:
+#   Windows      : Python 3.14 (lock: requirements-lock-windows-py314.txt)
+#   Linux / macOS: Python 3.12 (lock: requirements-lock-pc.txt)
+# The i.MX95 board keeps its own Yocto-pinned environment (see devai_demo/).
 opencv-contrib-python==4.11.0.86
-numpy>=1.26.0,<2.0.0
 pyyaml>=6.0.1,<7
 Pillow>=10.1.0
 
-# Default face detector and mini-XCEPTION emotion baseline.
-mediapipe==0.10.14
-protobuf==4.25.8
-tensorflow>=2.16.1,<2.18
+# Python 3.12 (Linux / macOS). mediapipe 0.10.14 was removed from PyPI;
+# 0.10.21 is the last release that still ships mp.solutions.
+numpy>=1.26.0,<2.0.0; python_version < "3.14"
+mediapipe==0.10.21; python_version < "3.14"
+protobuf==4.25.8; python_version < "3.14"
+tensorflow>=2.16.1,<2.18; python_version < "3.14"
+
+# Python 3.14 (Windows). mediapipe>=0.10.30 removed mp.solutions;
+# models/detector.py falls back to the Tasks API (FaceDetector) there.
+numpy>=2.3.2,<3; python_version >= "3.14"
+mediapipe>=0.10.30,<2; python_version >= "3.14"
+tensorflow>=2.22,<2.23; python_version >= "3.14"

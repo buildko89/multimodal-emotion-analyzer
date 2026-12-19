@@ -157,12 +157,14 @@ def encode_window(window, output):
 def process_window(manifest_path, config_path, *, runtime=None):
     import yaml
     if runtime is None:
+        from models.tf_env import configure_tf_env
+        configure_tf_env()
         import tensorflow as tf
         tf.config.threading.set_intra_op_parallelism_threads(2)
         tf.config.threading.set_inter_op_parallelism_threads(2)
     from multimodal_app import MultiModalEmotionApp
     from modules.driver_response_policy import run_saved_observations
-    manifest = json.loads(Path(manifest_path).read_text())
+    manifest = json.loads(Path(manifest_path).read_text(encoding='utf-8'))
     if manifest['closed_available_ns'] > time.monotonic_ns():
         raise ValueError('future_window_request')
     config = yaml.safe_load(Path(config_path).read_text(encoding='utf-8'))
@@ -189,7 +191,7 @@ def process_window(manifest_path, config_path, *, runtime=None):
             app.emotion_detector.face_model.close()
     envelope = output/'observation_envelope_v1.json'
     # Additional metadata cannot turn a batch worker's offline mode into live.
-    data = json.loads(envelope.read_text())
+    data = json.loads(envelope.read_text(encoding='utf-8'))
     data['input']['live_capture_manifest_sha256'] = hashlib.sha256(Path(manifest_path).read_bytes()).hexdigest()
     write(envelope, data)
     production_timeout = float(live.get('production_timeout_seconds', 10))
@@ -224,7 +226,6 @@ def run_live(configuration):
     config = deepcopy(configuration)
     live = config['live']
     if live.get('speech_output'):
-        import os
         speech = live['speech_output']
         os.environ['ARA_DEMO_SPEECH_CATALOG'] = speech['catalog']
         os.environ['ARA_DEMO_AUDIO_DEVICE'] = speech.get('device') or ''

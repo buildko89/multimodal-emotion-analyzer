@@ -141,10 +141,25 @@ class WindowsDisplay:
                       pc_window_shown=not self.headless)
         if not self.headless:
             import cv2
-            cv2.imshow(self.title,self.renderer.rows.view('uint8').reshape(1080,1920,4)[:,:,:3])
+            cv2.imshow(self.title,self.fit_window(cv2,self.renderer.rows.view('uint8').reshape(1080,1920,4)[:,:,:3]))
             if cv2.waitKey(1)==27 or cv2.getWindowProperty(self.title,cv2.WND_PROP_VISIBLE)<1:
                 raise KeyboardInterrupt('pc_display_closed')
         return result
+
+    def fit_window(self,cv2,image):
+        """Downscale with area filtering ourselves: HighGUI's own stretch drops pixel rows and crushes text."""
+        try:_,_,width,height=cv2.getWindowImageRect(self.title)
+        except cv2.error:return image
+        source_height,source_width=image.shape[:2]
+        if width<=0 or height<=0 or (width,height)==(source_width,source_height):return image
+        scale=min(width/source_width,height/source_height)
+        size=(max(1,round(source_width*scale)),max(1,round(source_height*scale)))
+        fitted=cv2.resize(image,size,interpolation=cv2.INTER_AREA if scale<1 else cv2.INTER_CUBIC)
+        pad_x,pad_y=width-size[0],height-size[1]
+        if pad_x or pad_y:
+            fitted=cv2.copyMakeBorder(fitted,pad_y//2,pad_y-pad_y//2,pad_x//2,pad_x-pad_x//2,
+                                      cv2.BORDER_CONSTANT,value=[int(v) for v in image[0,0]])
+        return fitted
 
     def close(self):
         if not self.headless:

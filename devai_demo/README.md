@@ -69,7 +69,7 @@ flowchart LR
 
 ## 4. デモ運用クイックスタート（最短手順）
 
-PC の PowerShell から以下の通り実行します：
+PC の PowerShell から以下の通り実行します（operator は開発 PC の Python で動きます。Windows の Python 3.14 でも 3.12 と同じに動くことを 2026-12-19 に実機で確認済み。実機側の Python は変わりません）：
 
 ```powershell
 # 1. オペレーターフォルダへ移動

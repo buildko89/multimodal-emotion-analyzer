@@ -7,7 +7,7 @@ Windows/Linux PC環境での表情認識システムのセットアップ手順
 ## 目次
 
 1. [動作環境](#動作環境)
-2. [Python 3.12 インストール](#python-312-インストール)
+2. [Python インストール（Windows は 3.14、Linux/macOS は 3.12）](#python-インストールwindows-は-314linuxmacos-は-312)
 3. [依存パッケージのインストール](#依存パッケージのインストール)
 4. [実行方法](#実行方法)
 5. [トラブルシューティング](#トラブルシューティング)
@@ -21,7 +21,7 @@ Windows/Linux PC環境での表情認識システムのセットアップ手順
 - **OS**: Windows 10/11, Ubuntu 20.04+, macOS 11+
 - **CPU**: Intel Core i5 (第8世代以降) または同等
 - **RAM**: 8GB以上
-- **Python**: 3.12.x
+- **Python**: Windows は 3.14.x、Linux/macOS は 3.12.x（i.MX95 ボードは Yocto 固定の環境。`devai_demo/` を参照）
 - **カメラ**: USB Webカメラ (オプション)
 
 ### 推奨要件
@@ -31,26 +31,35 @@ Windows/Linux PC環境での表情認識システムのセットアップ手順
 
 ---
 
-## Python 3.12 インストール
+## Python インストール（Windows は 3.14、Linux/macOS は 3.12）
 
-### Windows
+開発PCの Python は OS で分けています。Windows は 3.12 の公式インストーラーの提供が終わったため 3.14、
+Linux/macOS は検証済みの 3.12 のままです。依存の版は `requirements-base.txt` が Python の版で切り替えます。
 
-#### 方法1: 公式インストーラー (推奨)
-1. [Python公式サイト](https://www.python.org/downloads/) にアクセス
-2. "Download Python 3.12.x" をクリック
-3. インストーラーを実行
-4. **重要**: "Add Python 3.12 to PATH" にチェックを入れる
-5. "Install Now" をクリック
+| OS | Python | lock |
+|---|---|---|
+| Windows | 3.14.x | `requirements-lock-windows-py314.txt` |
+| Linux / macOS | 3.12.x | `requirements-lock-pc.txt` |
 
-#### 方法2: Microsoft Store
-1. Microsoft Storeを開く
-2. "Python 3.12" を検索
-3. インストール
+### Windows（Python 3.14）
+
+#### 方法1: Python インストールマネージャ (推奨)
+1. [Python公式サイト](https://www.python.org/downloads/windows/) または Microsoft Store から「Python Install Manager」を導入
+2. PowerShell で次を実行
+   ```powershell
+   py install 3.14
+   py -V:3.14 --version
+   ```
+
+#### 方法2: 従来の公式インストーラー
+1. [Python公式サイト](https://www.python.org/downloads/) から Python 3.14.x のインストーラー（.exe）を取得して実行
+2. **重要**: "Add Python 3.14 to PATH" にチェックを入れる
+3. "Install Now" をクリック
 
 #### 確認
 ```powershell
-python --version
-# Python 3.12.x と表示されればOK
+py -V:3.14 --version
+# Python 3.14.x と表示されればOK
 ```
 
 ---
@@ -109,7 +118,7 @@ cd face_classification/face-classification-migrated/custom
 
 #### Windows (PowerShell)
 ```powershell
-python -m venv venv
+py -V:3.14 -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
@@ -130,6 +139,17 @@ python -m pip install --upgrade pip
 ```bash
 pip install -r requirements.txt
 ```
+
+検証済みの版をそろえる場合は lock を使います（Windows: `requirements-lock-windows-py314.txt`、Linux/macOS: `requirements-lock-pc.txt`）。
+
+```bash
+# Windows（Python 3.14）
+pip install -r requirements-lock-windows-py314.txt
+# Linux/macOS（Python 3.12）
+pip install -r requirements-lock-pc.txt
+```
+
+Linux/macOS の lock は mediapipe 0.10.21 で、macOS は Apple Silicon・macOS 14 以降が対象です（Intel Mac は jaxlib 0.5.3 の wheel がないため非対応）。
 
 #### GPU対応 (NVIDIA GPU使用時)
 ```bash
@@ -298,6 +318,9 @@ sudo apt-get install -y libgl1-mesa-glx libglib2.0-0
    ```
 
 4. **GPU使用** (GPU対応セクション参照)
+
+5. **Python 3.14 の oneDNN** (Windows)
+   3.14（TensorFlow 2.22）では oneDNN が有効だと表情認識が約 10 倍遅くなるため、`TF_ENABLE_ONEDNN_OPTS=0` を既定にしています。環境変数 `TF_ENABLE_ONEDNN_OPTS` を設定すれば、その値が優先されます。
 
 ---
 
